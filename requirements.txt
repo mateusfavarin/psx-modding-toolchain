@@ -3,6 +3,6 @@ wheel
 requests
 opencv-python
 pillow
-pymkpsxiso
+pymkpsxiso>=0.2.0
 pyxdelta
 pytest

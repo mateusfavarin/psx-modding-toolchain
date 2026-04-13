@@ -39,7 +39,19 @@ def get_build_id(fname = "Makefile") -> int:
                 return extract_build_id(list_tokens[1:])
 
 remaining_args = copy.deepcopy(sys.argv[1:])
-using_cl_args = len(sys.argv) > 1
+
+# Extract --include-dir flag before positional args are processed
+_custom_include_dir = None
+if "--include-dir" in remaining_args:
+    _idx = remaining_args.index("--include-dir")
+    if _idx + 1 < len(remaining_args):
+        _custom_include_dir = remaining_args[_idx + 1]
+        del remaining_args[_idx:_idx + 2]
+    else:
+        logger.error("--include-dir requires a path argument")
+        del remaining_args[_idx]
+
+using_cl_args = len(remaining_args) > 0
 
 def cli_pause() -> None:
     """
@@ -65,7 +77,7 @@ DISTANCE_LENGTH = str(DIR_GAME)[1:].count("/") + 1
 ISO_PATH = DIR_GAME / "build"
 DIR_SYMBOLS = DIR_GAME / "symbols"
 PLUGIN_PATH = DIR_GAME / "plugins"
-GAME_INCLUDE_PATH = DIR_GAME / "include"
+GAME_INCLUDE_PATH = (DIR_GAME / _custom_include_dir) if _custom_include_dir else DIR_GAME / "include"
 MOD_PATH = DIR_GAME / "mods"
 MAKEFILE = "Makefile"
 COMPILE_LIST = "buildList.txt"
