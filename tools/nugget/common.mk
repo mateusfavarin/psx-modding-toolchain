@@ -10,7 +10,7 @@ OVR_START_SYM = -Xlinker --defsym=OVR_START_ADDR=$(OVR_START_ADDR)
 
 ARCHFLAGS = -march=mips1 -mabi=32 -EL -fno-pic -mno-shared -mno-abicalls -mfp32
 ARCHFLAGS += -fno-stack-protector -nostdlib -ffreestanding
-CPPFLAGS += -ffunction-sections -fdata-sections
+CPPFLAGS += -pipe -ffunction-sections -fdata-sections
 ifeq ($(DISABLE_FUNCTION_REORDER),true)
 CPPFLAGS += -fno-toplevel-reorder
 endif
@@ -32,12 +32,9 @@ CXXFLAGS += -fno-exceptions -fno-rtti
 
 OBJS += $(addsuffix .o, $(basename $(SRCS)))
 
-DEPS := $(patsubst %.cpp, %.dep,$(filter %.cpp,$(SRCS)))
-DEPS += $(patsubst %.cc, %.dep,$(filter %.cc,$(SRCS)))
-DEPS +=	$(patsubst %.c, %.dep,$(filter %.c,$(SRCS)))
-DEPS += $(patsubst %.s, %.dep,$(filter %.s,$(SRCS)))
+DEPS := $(OBJS:.o=.dep)
 
-all: pch dep $(foreach ovl, $(OVERLAYSECTION), $(BINDIR)Overlay$(ovl))
+all: pch $(foreach ovl, $(OVERLAYSECTION), $(BINDIR)Overlay$(ovl))
 
 $(BINDIR)Overlay%: $(BINDIR)$(TARGET).elf
 	$(PREFIX)-objcopy -j $(@:$(BINDIR)Overlay%=%) -O binary $< $(BINDIR)$(TARGET)$(@:$(BINDIR)Overlay%=%)
@@ -49,22 +46,17 @@ ifneq ($(strip $(BINDIR)),)
 endif
 	$(CC) -o $(BINDIR)$(TARGET).elf $(OBJS) $(LDFLAGS)
 
+%.o: %.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -MF $(@:.o=.dep) -c $< -o $@
+
+%.o: %.cpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -MF $(@:.o=.dep) -c $< -o $@
+
+%.o: %.cc
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -MF $(@:.o=.dep) -c $< -o $@
+
 %.o: %.s
 	$(CC) $(ARCHFLAGS) -I$(ROOTDIR) -c $< -o $@
-
-%.dep: %.c
-	$(CC) $(CPPFLAGS) $(CFLAGS) -M -MT $(addsuffix .o, $(basename $@)) -MF $@ $<
-
-%.dep: %.cpp
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -M -MT $(addsuffix .o, $(basename $@)) -MF $@ $<
-
-%.dep: %.cc
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -M -MT $(addsuffix .o, $(basename $@)) -MF $@ $<
-
-%.dep: %.s
-	$(GCCDIR)touch $@
-
-dep: $(DEPS)
 
 %.h.gch: %.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
@@ -73,4 +65,4 @@ pch: $(PCHS)
 
 -include $(DEPS)
 
-.PHONY: all pch dep
+.PHONY: all pch
