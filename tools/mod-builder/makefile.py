@@ -7,7 +7,7 @@ TODO: Use subprocess instead of os.system
 
 from compile_list import CompileList
 import _files # create_directory, delete_file
-from common import cli_clear, MAKEFILE, TRIMBIN_OFFSET, GCC_OUT_FILE, COMP_SOURCE, GAME_INCLUDE_PATH, CONFIG_PATH, SRC_FOLDER, DEBUG_FOLDER, OUTPUT_FOLDER, BACKUP_FOLDER, OBJ_FOLDER, DEP_FOLDER, GCC_MAP_FILE, REDUX_MAP_FILE, CONFIG_PATH, MOD_NAME, MOD_DIR
+from common import cli_clear, MAKEFILE, TRIMBIN_OFFSET, GCC_OUT_FILE, COMP_SOURCE, GAME_INCLUDE_PATH, CONFIG_PATH, SRC_FOLDER, DEBUG_FOLDER, OUTPUT_FOLDER, BACKUP_FOLDER, OBJ_FOLDER, DEP_FOLDER, GCC_MAP_FILE, REDUX_MAP_FILE, CONFIG_PATH, MOD_NAME, MOD_DIR, GAMES_COMMON_MK
 
 import logging
 import json
@@ -164,7 +164,7 @@ class Makefile:
         BUILD_ID = {self.build_id}
 
         -include define.mk
-        include {str(CONFIG_PATH.parents[1] / 'common.mk')}
+        include {str(GAMES_COMMON_MK)}
         """
 
         with open(MAKEFILE, "w") as file:

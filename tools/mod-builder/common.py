@@ -85,7 +85,18 @@ TRIMBIN_OFFSET = DEBUG_FOLDER / "offset.txt"
 COMPILATION_RESIDUES = ["overlay.ld", MAKEFILE, "comport.txt"]
 REDUX_MAP_FILE = DEBUG_FOLDER / "redux.map"
 SETTINGS_FILE = "settings.json"
-SETTINGS_PATH = DIR_GAME.parent / SETTINGS_FILE
+# settings.json and common.mk are toolchain-level files at the games/ folder.
+# Walk upward from DIR_GAME to find them rather than assuming a fixed depth.
+def _find_upward(filename, default_rel):
+    search = DIR_GAME
+    while search != search.parent:
+        candidate = search / filename
+        if candidate.exists():
+            return candidate
+        search = search.parent
+    return DIR_GAME.parent / default_rel
+SETTINGS_PATH = _find_upward(SETTINGS_FILE, SETTINGS_FILE)
+GAMES_COMMON_MK = _find_upward("common.mk", "common.mk")
 DISC_FILE = "disc.json"
 DISC_PATH = DIR_GAME / DISC_FILE
 TOOLS_PATH = DIR_GAME.parents[1] / "tools"
